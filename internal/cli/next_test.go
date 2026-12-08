@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
 
@@ -15,6 +16,9 @@ import (
 )
 
 type nextRun struct {
+	// clock is the time now returns. Fetching moves it forward, as reading
+	// GitHub takes time.
+	clock    time.Time
 	repo     repository.Repository
 	calls    int
 	fetched  pending.Pending
@@ -27,11 +31,14 @@ type nextRun struct {
 
 func (r *nextRun) execute(t *testing.T, args ...string) error {
 	t.Helper()
+	r.clock = testNow
 	cmd := newNextCmd(nextDeps{
+		now:         func() time.Time { return r.clock },
 		currentRepo: func() (repository.Repository, error) { return testRepo, r.repoErr },
 		fetch: func(_ context.Context, repo repository.Repository) (pending.Pending, error) {
 			r.repo = repo
 			r.calls++
+			r.clock = r.clock.Add(time.Minute)
 			return r.fetched, r.fetchErr
 		},
 	})
@@ -61,11 +68,14 @@ func TestNextJSON(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	var document struct{ Viewer string }
+	var document struct {
+		Viewer      string
+		GeneratedAt time.Time
+	}
 	if err := json.Unmarshal(r.stdout.Bytes(), &document); err != nil {
 		t.Fatalf("invalid JSON: %v\n%s", err, r.stdout.String())
 	}
-	if document.Viewer != "octocat" {
+	if document.Viewer != "octocat" || !document.GeneratedAt.Equal(testNow) { // before fetching
 		t.Errorf("document = %+v", document)
 	}
 }

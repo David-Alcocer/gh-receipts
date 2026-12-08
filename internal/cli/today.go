@@ -101,7 +101,7 @@ func runToday(cmd *cobra.Command, deps todayDeps, flags todayFlags) error {
 		warn(cmd, warning)
 	}
 
-	info := report.Info{Repo: repo, Since: since, SinceSource: source, Project: board}
+	info := report.Info{Repo: repo, Since: since, SinceSource: source, Project: board, GeneratedAt: start}
 	write := report.Text
 	if flags.asJSON {
 		write = report.JSON

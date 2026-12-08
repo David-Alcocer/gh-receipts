@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "o/r",
+  "generatedAt": "2026-12-07T16:30:15Z",
   "since": "2026-10-01T00:00:00Z",
   "viewer": "alice",
   "defaultBranch": "main",

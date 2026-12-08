@@ -26,12 +26,15 @@ type Info struct {
 	SinceSource string
 	// Project is nil when no project is selected.
 	Project *project.Project
+	// GeneratedAt is when the run started. Only the JSON shows it.
+	GeneratedAt time.Time
 }
 
 // document is the JSON output.
 type document struct {
 	SchemaVersion  int                    `json:"schemaVersion"`
 	Repository     string                 `json:"repository"`
+	GeneratedAt    time.Time              `json:"generatedAt"`
 	Since          time.Time              `json:"since"`
 	Viewer         string                 `json:"viewer"`
 	DefaultBranch  string                 `json:"defaultBranch"`
@@ -55,6 +58,7 @@ func JSON(w io.Writer, a activity.Activity, info Info) error {
 	err := encoder.Encode(document{
 		SchemaVersion:  schemaVersion,
 		Repository:     info.Repo.Owner + "/" + info.Repo.Name,
+		GeneratedAt:    generatedTime(info.GeneratedAt),
 		Since:          info.Since,
 		Viewer:         a.Viewer,
 		DefaultBranch:  a.DefaultBranch,
@@ -81,4 +85,10 @@ func nonNil[T any](items []T) []T {
 		return []T{}
 	}
 	return items
+}
+
+// generatedTime is how every JSON output writes when it was generated: in UTC
+// and in whole seconds, which jq's fromdateiso8601 requires.
+func generatedTime(at time.Time) time.Time {
+	return at.UTC().Truncate(time.Second)
 }

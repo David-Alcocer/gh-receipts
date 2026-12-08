@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
@@ -14,6 +15,7 @@ import (
 
 // criteriaDeps holds everything the command needs from the outside world.
 type criteriaDeps struct {
+	now         func() time.Time
 	currentRepo func() (repository.Repository, error)
 	fetch       func(ctx context.Context, repo repository.Repository, number int) (criteria.Issue, error)
 }
@@ -25,6 +27,7 @@ type criteriaFlags struct {
 
 func defaultCriteriaDeps() criteriaDeps {
 	return criteriaDeps{
+		now:         time.Now,
 		currentRepo: repository.Current,
 		fetch:       criteria.Fetch,
 	}
@@ -55,12 +58,13 @@ func runCriteria(cmd *cobra.Command, deps criteriaDeps, flags criteriaFlags, arg
 		return err
 	}
 
+	start := deps.now()
 	issue, err := deps.fetch(cmd.Context(), repo, number)
 	if err != nil {
 		return err
 	}
 	if flags.asJSON {
-		return report.CriteriaJSON(cmd.OutOrStdout(), repo, issue)
+		return report.CriteriaJSON(cmd.OutOrStdout(), repo, issue, start)
 	}
 	return report.CriteriaText(cmd.OutOrStdout(), issue)
 }

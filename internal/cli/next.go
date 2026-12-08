@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"time"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
@@ -13,6 +14,7 @@ import (
 // nextDeps holds everything the command needs from the outside world. It has no
 // session store: next doesn't read or change the last session of today.
 type nextDeps struct {
+	now         func() time.Time
 	currentRepo func() (repository.Repository, error)
 	fetch       func(ctx context.Context, repo repository.Repository) (pending.Pending, error)
 }
@@ -24,6 +26,7 @@ type nextFlags struct {
 
 func defaultNextDeps() nextDeps {
 	return nextDeps{
+		now:         time.Now,
 		currentRepo: repository.Current,
 		fetch:       pending.Fetch,
 	}
@@ -45,6 +48,7 @@ func newNextCmd(deps nextDeps) *cobra.Command {
 }
 
 func runNext(cmd *cobra.Command, deps nextDeps, flags nextFlags) error {
+	start := deps.now()
 	repo, err := resolveRepo(deps.currentRepo, flags.repo)
 	if err != nil {
 		return err
@@ -58,7 +62,7 @@ func runNext(cmd *cobra.Command, deps nextDeps, flags nextFlags) error {
 		warn(cmd, warning)
 	}
 	if flags.asJSON {
-		return report.NextJSON(cmd.OutOrStdout(), repo, result)
+		return report.NextJSON(cmd.OutOrStdout(), repo, result, start)
 	}
 	return report.NextText(cmd.OutOrStdout(), repo, result)
 }

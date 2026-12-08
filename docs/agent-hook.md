@@ -82,6 +82,12 @@ Tell the agent to ask again instead of reading a copy. A line in the team's agen
 After merging a pull request or closing an issue, run `gh receipts next` again before choosing what's next. Don't reuse earlier output or a saved file.
 ```
 
+If a team still keeps a copy, the JSON of `next`, `today` and `criteria` says when it was read in `generatedAt`. This fails when the copy is more than an hour old, so a script can refresh it first:
+
+```bash
+jq -e '(now - (.generatedAt | fromdateiso8601)) < 3600' .receipts/next.json > /dev/null || gh receipts next --json > .receipts/next.json
+```
+
 In Claude Code, a hook can do it without the agent remembering. This one runs after every `gh pr merge` or `gh issue close` the agent runs, and adds the new `next` to the agent's context:
 
 ```json
