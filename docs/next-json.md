@@ -54,7 +54,7 @@ The current `schemaVersion` is `2`. Fields are only removed, renamed or changed 
 | `labels` | list of strings | Label names as written, at most 20 |
 | `milestone` | Milestone or `null` | `title` and `url` |
 | `blockedBy` | list of Dependency | Issues blocking it through GitHub's native relations, open or closed, at most 20 |
-| `blocked` | boolean | `true` when at least one issue in `blockedBy` is open |
+| `blocked` | boolean | `true` when at least one issue in `blockedBy` is open. `false` means no open *native* blocker, not that the issue is free to start: dependencies written anywhere else, such as in the issue body or on a project board, aren't seen. See [Priorities and dependencies](#priorities-and-dependencies) to turn them into relations |
 
 ### Dependency
 
