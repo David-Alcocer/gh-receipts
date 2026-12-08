@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
@@ -19,6 +20,7 @@ const criteriaSchemaVersion = 2
 type criteriaDocument struct {
 	SchemaVersion int             `json:"schemaVersion"`
 	Repository    string          `json:"repository"`
+	GeneratedAt   time.Time       `json:"generatedAt"`
 	Number        int             `json:"number"`
 	Title         string          `json:"title"`
 	State         string          `json:"state"`
@@ -27,14 +29,15 @@ type criteriaDocument struct {
 	Items         []criteria.Item `json:"items"`
 }
 
-// CriteriaJSON writes an issue's parsed criteria.
-func CriteriaJSON(w io.Writer, repo repository.Repository, issue criteria.Issue) error {
+// CriteriaJSON writes an issue's parsed criteria, read at generatedAt.
+func CriteriaJSON(w io.Writer, repo repository.Repository, issue criteria.Issue, generatedAt time.Time) error {
 	encoder := json.NewEncoder(w)
 	encoder.SetIndent("", "  ")
 	encoder.SetEscapeHTML(false)
 	err := encoder.Encode(criteriaDocument{
 		SchemaVersion: criteriaSchemaVersion,
 		Repository:    repo.Owner + "/" + repo.Name,
+		GeneratedAt:   generatedTime(generatedAt),
 		Number:        issue.Number,
 		Title:         issue.Title,
 		State:         issue.State,

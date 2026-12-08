@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
 
@@ -22,6 +23,7 @@ const nextSchemaVersion = 2
 type nextDocument struct {
 	SchemaVersion  int                    `json:"schemaVersion"`
 	Repository     string                 `json:"repository"`
+	GeneratedAt    time.Time              `json:"generatedAt"`
 	Viewer         string                 `json:"viewer"`
 	PullRequests   []pending.PullRequest  `json:"pullRequests"`
 	ReviewRequests []activity.PullRequest `json:"reviewRequests"`
@@ -29,15 +31,16 @@ type nextDocument struct {
 	Warnings       []string               `json:"warnings"`
 }
 
-// NextJSON writes all the pending work. Unlike NextText, it never limits
-// sections.
-func NextJSON(w io.Writer, repo repository.Repository, p pending.Pending) error {
+// NextJSON writes all the pending work, read at generatedAt. Unlike NextText,
+// it never limits sections.
+func NextJSON(w io.Writer, repo repository.Repository, p pending.Pending, generatedAt time.Time) error {
 	encoder := json.NewEncoder(w)
 	encoder.SetIndent("", "  ")
 	encoder.SetEscapeHTML(false)
 	err := encoder.Encode(nextDocument{
 		SchemaVersion:  nextSchemaVersion,
 		Repository:     repo.Owner + "/" + repo.Name,
+		GeneratedAt:    generatedTime(generatedAt),
 		Viewer:         p.Viewer,
 		PullRequests:   pullRequestDocuments(p.PullRequests),
 		ReviewRequests: nonNil(p.ReviewRequests),

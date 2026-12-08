@@ -191,6 +191,24 @@ func TestTodayJSONMarkSavesTheStartOfTheRun(t *testing.T) {
 	}
 }
 
+// generatedAt is the start of the run, the same time --mark saves, not a later
+// read of the clock.
+func TestTodayJSONSaysWhenTheRunStarted(t *testing.T) {
+	run := &todayRun{clockStep: time.Minute}
+
+	if err := run.execute(t, "--json"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	var document struct{ GeneratedAt time.Time }
+	if err := json.Unmarshal(run.stdout.Bytes(), &document); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, run.stdout.String())
+	}
+	if !document.GeneratedAt.Equal(testNow) {
+		t.Errorf("generatedAt = %v, want the start of the run %v", document.GeneratedAt, testNow)
+	}
+}
+
 func TestTodayJSONMarkPrintsTheSameJSON(t *testing.T) {
 	fetched := activity.Activity{MergedPRs: []activity.PullRequest{{Number: 1, Title: "One", Author: "bob", URL: "https://x/1"}}}
 	plain := &todayRun{fetched: fetched}

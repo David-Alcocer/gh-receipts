@@ -24,7 +24,10 @@ var update = flag.Bool("update", false, "rewrite the golden files")
 var (
 	testRepo  = repository.Repository{Host: "github.com", Owner: "o", Name: "r"}
 	testSince = time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
-	testInfo  = Info{Repo: testRepo, Since: testSince, SinceSource: "last session"}
+	testInfo  = Info{Repo: testRepo, Since: testSince, SinceSource: "last session", GeneratedAt: testGeneratedAt}
+	// testGeneratedAt is in another time zone and has nanoseconds, so tests show
+	// generatedAt is written in UTC and in whole seconds.
+	testGeneratedAt = time.Date(2026, 12, 7, 10, 30, 15, 123456789, time.FixedZone("CST", -6*60*60))
 )
 
 // fixtureClient answers queries from the activity package's fixtures, keyed by

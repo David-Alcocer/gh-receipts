@@ -55,7 +55,7 @@ The current `schemaVersion` is `1`. Fields are only removed, renamed or changed 
 | `schemaVersion` | number | Version of this schema |
 | `repository` | string | `owner/name` |
 | `since` | string | Start of the window, RFC 3339 |
-| `until` | string | End of the window: when the command ran |
+| `until` | string | End of the window: when the command ran. It plays the role of `generatedAt` in the other outputs, but in local time with its offset, such as `2026-12-07T21:58:37-06:00`, so jq's `fromdateiso8601` can't read it |
 | `thresholds` | Thresholds | The thresholds used, after applying the configuration |
 | `mergedPullRequests` | object | `count` of PRs merged in the window, without bots, and `url` of a search that lists them (bots included) |
 | `prSize` | Metric | In lines |

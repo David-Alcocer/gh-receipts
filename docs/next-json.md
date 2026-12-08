@@ -14,6 +14,7 @@ The current `schemaVersion` is `2`. Fields are only removed, renamed or changed 
 |---|---|---|
 | `schemaVersion` | number | Version of this schema |
 | `repository` | string | `owner/name` |
+| `generatedAt` | string | When the command started reading GitHub, in RFC 3339 UTC and whole seconds, such as `2026-12-07T16:30:15Z`. The data is at least this recent |
 | `viewer` | string | Login of the authenticated user |
 | `pullRequests` | list of PullRequest | Open PRs authored by the viewer |
 | `reviewRequests` | list of ReviewRequest | Open PRs requesting the viewer's review, directly or through a team. Bots are excluded |

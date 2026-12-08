@@ -141,7 +141,7 @@ func TestCriteriaJSONKeepsTheTextAsWritten(t *testing.T) {
 	issue := testIssue(criteria.Result{Found: true, Items: []criteria.Item{{Text: long}}})
 	var out bytes.Buffer
 
-	if err := CriteriaJSON(&out, testRepo, issue); err != nil {
+	if err := CriteriaJSON(&out, testRepo, issue, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -154,13 +154,14 @@ func TestCriteriaJSON(t *testing.T) {
 	var out bytes.Buffer
 	issue := testIssue(criteria.Result{Found: true, Items: []criteria.Item{{Text: "Use <b>", Checkbox: true, Checked: true, Depth: 1}}})
 
-	if err := CriteriaJSON(&out, testRepo, issue); err != nil {
+	if err := CriteriaJSON(&out, testRepo, issue, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	want := `{
   "schemaVersion": 2,
   "repository": "o/r",
+  "generatedAt": "2026-12-07T16:30:15Z",
   "number": 5,
   "title": "Parser",
   "state": "OPEN",
@@ -185,7 +186,7 @@ func TestCriteriaJSONHasNoCheckedValueForPlainItems(t *testing.T) {
 	var out bytes.Buffer
 	issue := testIssue(criteria.Parse("## Criterios de aceptación\n- Primero\n"))
 
-	if err := CriteriaJSON(&out, testRepo, issue); err != nil {
+	if err := CriteriaJSON(&out, testRepo, issue, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -197,7 +198,7 @@ func TestCriteriaJSONHasNoCheckedValueForPlainItems(t *testing.T) {
 func TestCriteriaJSONUsesAnEmptyList(t *testing.T) {
 	var out bytes.Buffer
 
-	if err := CriteriaJSON(&out, testRepo, testIssue(criteria.Result{})); err != nil {
+	if err := CriteriaJSON(&out, testRepo, testIssue(criteria.Result{}), testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 

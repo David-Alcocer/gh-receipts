@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
 
@@ -19,18 +20,24 @@ type criteriaRun struct {
 	calls    int
 	issue    criteria.Issue
 	fetchErr error
-	repoErr  error
+	// clock is the time now returns. Fetching moves it forward, as reading
+	// GitHub takes time.
+	clock   time.Time
+	repoErr error
 
 	stdout bytes.Buffer
 }
 
 func (r *criteriaRun) execute(t *testing.T, args ...string) error {
 	t.Helper()
+	r.clock = testNow
 	cmd := newCriteriaCmd(criteriaDeps{
+		now:         func() time.Time { return r.clock },
 		currentRepo: func() (repository.Repository, error) { return testRepo, r.repoErr },
 		fetch: func(_ context.Context, repo repository.Repository, number int) (criteria.Issue, error) {
 			r.repo, r.number = repo, number
 			r.calls++
+			r.clock = r.clock.Add(time.Minute)
 			return r.issue, r.fetchErr
 		},
 	})
@@ -161,5 +168,21 @@ func TestRootListsCriteria(t *testing.T) {
 	}
 	if !strings.Contains(got, "criteria") {
 		t.Errorf("help = %q", got)
+	}
+}
+
+func TestCriteriaJSONSaysWhenItRan(t *testing.T) {
+	r := &criteriaRun{issue: parsedIssue()}
+
+	if err := r.execute(t, "5", "--json"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	var document struct{ GeneratedAt time.Time }
+	if err := json.Unmarshal(r.stdout.Bytes(), &document); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, r.stdout.String())
+	}
+	if !document.GeneratedAt.Equal(testNow) {
+		t.Errorf("generatedAt = %v, want %v", document.GeneratedAt, testNow)
 	}
 }

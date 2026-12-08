@@ -154,7 +154,7 @@ func TestNextJSONIsComplete(t *testing.T) {
 	}
 	var out bytes.Buffer
 
-	if err := NextJSON(&out, testRepo, p); err != nil {
+	if err := NextJSON(&out, testRepo, p, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -193,7 +193,7 @@ func TestNextJSONIsComplete(t *testing.T) {
 func TestNextJSONUsesEmptyLists(t *testing.T) {
 	var out bytes.Buffer
 
-	if err := NextJSON(&out, testRepo, pending.Pending{}); err != nil {
+	if err := NextJSON(&out, testRepo, pending.Pending{}, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -278,7 +278,7 @@ func TestNextJSONIncludesPlanningFieldsWithEmptyLists(t *testing.T) {
 	}
 	var out bytes.Buffer
 
-	if err := NextJSON(&out, testRepo, p); err != nil {
+	if err := NextJSON(&out, testRepo, p, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -296,7 +296,7 @@ func TestNextJSONHasNoCheckedValueForPlainItems(t *testing.T) {
 	}}
 	var out bytes.Buffer
 
-	if err := NextJSON(&out, testRepo, p); err != nil {
+	if err := NextJSON(&out, testRepo, p, testGeneratedAt); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 

@@ -16,6 +16,7 @@ The current `schemaVersion` is `1`. Fields are only removed, renamed or changed 
 |---|---|---|
 | `schemaVersion` | number | Version of this schema |
 | `repository` | string | `owner/name` |
+| `generatedAt` | string | When the command started reading GitHub, in RFC 3339 UTC and whole seconds, such as `2026-12-07T16:30:15Z`. The data is at least this recent. It's the same moment `--mark` saves as the start of the next session |
 | `since` | string | Start of the report, in RFC 3339 |
 | `viewer` | string | Login of the authenticated user |
 | `defaultBranch` | string | Default branch; empty in a repository without commits |
